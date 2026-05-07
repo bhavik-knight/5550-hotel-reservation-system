@@ -147,11 +147,11 @@ if os.environ.get("PYTHONANYWHERE_DOMAIN"):
 elif os.environ.get("DB_HOST"):
     # MySQL configuration (typically for Docker)
     # Construct OPTIONS safely to avoid IDE warnings
+    require_ssl = os.environ.get("REQUIRE_SSL", "False") == "True"
     db_options = {
         "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+        **({"ssl": {"ca": os.environ.get("MYSQL_ATTR_SSL_CA", "")}} if require_ssl else {})
     }
-    if os.environ.get("REQUIRE_SSL", "False") == "True":
-        db_options["ssl"] = {"ca": os.environ.get("MYSQL_ATTR_SSL_CA", "")}
 
     DATABASES = {
         "default": {
