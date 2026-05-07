@@ -77,7 +77,7 @@ To deploy the application to production, you must provide the following environm
 
 ## 6. Known Limitations & Troubleshooting
 
-- **Temporary URLs (Back4App):** By default, Back4App provisions a temporary URL that expires in 60 minutes for unverified accounts. To get a permanent URL, you must verify your identity in the Back4App settings.
+- **Temporary URLs (Back4App):** On the Free tier, Back4App provisions a temporary URL that expires in 60 minutes. To get a permanent URL, you must upgrade to a paid plan in the Back4App settings.
 - **Ad Blockers & VPNs:** Because Back4App uses `.b4a.run` or `.run` domains, strict ad blockers (like Pi-hole) and VPN services (like Surfshark's "CleanWeb") may falsely flag the domain as spam and block access (resulting in a "Connection Refused" error). If you cannot access the API from your browser, try temporarily disabling your VPN or adding the URL to the VPN's whitelist/bypasser.
 
 ---
