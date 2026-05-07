@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 import sys
 from pathlib import Path
 import os
+from typing import Any
 
 
 # Load a local .env file if present (simple loader, no extra dependency required)
@@ -144,13 +145,22 @@ if os.environ.get("PYTHONANYWHERE_DOMAIN"):
             },
         }
     }
+
 elif os.environ.get("DB_HOST"):
     # MySQL configuration (typically for Docker)
     # Construct OPTIONS safely to avoid IDE warnings
     require_ssl = os.environ.get("REQUIRE_SSL", "False") == "True"
-    db_options = {
+    ssl_ca = os.environ.get("MYSQL_ATTR_SSL_CA", "")
+    
+    ssl_config = {"ca": ssl_ca} if ssl_ca else {"ssl_mode": "REQUIRED"}
+    
+    db_options: dict[str, Any] = {
         "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
-        **({"ssl": {"ca": os.environ.get("MYSQL_ATTR_SSL_CA", "")}} if require_ssl else {})
+        **(
+            {"ssl": ssl_config}
+            if require_ssl
+            else {}
+        ),
     }
 
     DATABASES = {
