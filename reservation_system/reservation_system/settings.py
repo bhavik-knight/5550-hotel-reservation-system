@@ -146,6 +146,13 @@ if os.environ.get("PYTHONANYWHERE_DOMAIN"):
     }
 elif os.environ.get("DB_HOST"):
     # MySQL configuration (typically for Docker)
+    # Construct OPTIONS safely to avoid IDE warnings
+    db_options = {
+        "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+    }
+    if os.environ.get("REQUIRE_SSL", "False") == "True":
+        db_options["ssl"] = {"ca": os.environ.get("MYSQL_ATTR_SSL_CA", "")}
+
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",
@@ -154,15 +161,9 @@ elif os.environ.get("DB_HOST"):
             "PASSWORD": os.environ.get("DB_PASSWORD", "hotel_pass"),
             "HOST": os.environ.get("DB_HOST", "db"),
             "PORT": os.environ.get("DB_PORT", "3306"),
-            "OPTIONS": {
-                "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
-                "ssl": {"ca": os.environ.get("MYSQL_ATTR_SSL_CA", "")} if os.environ.get("REQUIRE_SSL", "False") == "True" else None,
-            },
+            "OPTIONS": db_options,
         }
     }
-    # Clean up the None if ssl is not required to avoid mysqlclient errors
-    if not DATABASES["default"]["OPTIONS"]["ssl"]:
-        del DATABASES["default"]["OPTIONS"]["ssl"]
 else:
     # Default SQLite for local development
     DATABASES = {
