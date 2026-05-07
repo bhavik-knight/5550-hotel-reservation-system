@@ -58,7 +58,13 @@ SECRET_KEY = "django-insecure-^uk!7b@f_@+2_es537&07^q=+q-&6^^1+sr8edc+*z8$rn-vcd
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+allowed_hosts_env = os.environ.get("ALLOWED_HOSTS")
+if allowed_hosts_env:
+    ALLOWED_HOSTS = allowed_hosts_env.split(",")
+else:
+    ALLOWED_HOSTS = ["*"] if DEBUG else []
+
+CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in ALLOWED_HOSTS if host != "*"]
 
 
 # Application definition
@@ -150,9 +156,13 @@ elif os.environ.get("DB_HOST"):
             "PORT": os.environ.get("DB_PORT", "3306"),
             "OPTIONS": {
                 "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+                "ssl": {"ca": os.environ.get("MYSQL_ATTR_SSL_CA", "")} if os.environ.get("REQUIRE_SSL", "False") == "True" else None,
             },
         }
     }
+    # Clean up the None if ssl is not required to avoid mysqlclient errors
+    if not DATABASES["default"]["OPTIONS"]["ssl"]:
+        del DATABASES["default"]["OPTIONS"]["ssl"]
 else:
     # Default SQLite for local development
     DATABASES = {
